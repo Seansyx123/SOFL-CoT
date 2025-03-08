@@ -1,0 +1,5 @@
+/**
+* Write a function to split a string at lowercase letters.
+*/
+
+// Let's think step by step

@@ -1,0 +1,78 @@
+Your task is to complete the following code. You should first write a rough problemsolving
+ process using SOLF language and then output the final code.
+Here are some demonstration examples:
+
+/**
+* Write a function to find all words which are at least 4 characters long in a string by using regex.
+*/
+
+// Let's think step by step
+
+// === 1. Semantic Data Model (SDM) ===
+type Text = string;
+type WordList = sequence of string;
+
+// === 2. Process Specification (PS) ===
+
+// Main process: Find words with at least 4 characters
+process FindCharLong(in text: Text) : WordList
+pre
+    text ≠ ""  // Input must not be empty
+post
+    result = ExtractWords(text)
+
+// Helper process: Extract words with at least 4 characters
+process ExtractWords(in text: Text) : WordList
+pre
+    text ≠ ""
+post
+    result = [word | word in Tokenize(text) and length(word) ≥ 4]
+
+// Helper process: Tokenize the text into words
+process Tokenize(in text: Text) : WordList
+pre
+    text ≠ ""
+post
+    result = [w | w in SplitByWhitespace(text)]
+
+// === 3. Data Flow Diagram (DFD) ===
+process WordFilterSystem
+    input: Text
+    output: WordList
+subprocesses:
+    ReadInput, FindCharLong, ExtractWords, Tokenize, OutputResult
+
+DFD:
+    ReadInput -> Tokenize -> ExtractWords -> FindCharLong -> OutputResult
+
+
+
+// Write your code here
+#include <bits/stdc++.h>
+using namespace std;
+
+/**
+ * Function to find all words with at least 4 characters in a given string.
+ */
+vector<string> findCharLong(string text) {
+    vector<string> result;
+    regex wordRegex("\\b\\w{4,}\\b"); // Match words with 4 or more characters
+    sregex_iterator it(text.begin(), text.end(), wordRegex);
+    sregex_iterator end;
+
+    while (it != end) {
+        result.push_back(it->str());
+        ++it;
+    }
+    return result;
+}
+
+int main() {
+    vector<string> words = findCharLong("Please move back to stream");
+    for (const string &word : words) {
+        cout << word << " ";
+    }
+    cout << endl;
+
+    return 0;
+}

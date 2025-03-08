@@ -1,0 +1,59 @@
+Your task is to complete the following code. You should first write a rough problemsolving
+ process using SOLF language and then output the final code.
+Here are some demonstration examples:
+
+“”“  Write a python function to identify non-prime numbers. """ 
+# Let's think step by step 
+// === 1. Semantic Data Model (SDM) ===
+type Integer = int;
+type Boolean = {true, false};
+
+// === 2. Process Specification (PS) ===
+
+// Main process: Checks if a number is NOT prime
+process IsNotPrime(in n: Integer) : Boolean
+pre
+    n > 0  // Only positive numbers are valid
+post
+    result = (n ≤ 1) or (n > 2 and n mod 2 = 0) or ExistsDivisor(n)
+
+// Helper process: Checks if `n` has divisors other than 1 and itself
+process ExistsDivisor(in n: Integer) : Boolean
+pre
+    n > 2  // Only applicable for numbers greater than 2
+post
+    result = exists i in {3..sqrt(n) | i mod 2 ≠ 0} => (n mod i = 0)
+
+// === 3. Data Flow Diagram (DFD) ===
+process PrimeCheckSystem
+    input: Integer
+    output: Boolean
+subprocesses:
+    ReadInput, IsNotPrime, ExistsDivisor, OutputResult
+
+DFD:
+    ReadInput -> IsNotPrime -> ExistsDivisor -> OutputResult
+
+
+# Write your code here
+import math
+
+def is_not_prime(n):
+    if n <= 1:
+        return True  # 0 and 1 are not prime
+    if n == 2:
+        return False  # 2 is the only even prime
+    if n % 2 == 0:
+        return True  # Other even numbers are not prime
+
+    for i in range(3, int(math.sqrt(n)) + 1, 2):  # Check odd divisors only
+        if n % i == 0:
+            return True
+    return False
+
+# Example Usage
+print(is_not_prime(2))   # Output: False (2 is prime)
+print(is_not_prime(10))  # Output: True  (10 is not prime)
+print(is_not_prime(35))  # Output: True  (35 is not prime)
+print(is_not_prime(1))   # Output: True  (1 is not prime)
+print(is_not_prime(97))  # Output: False (97 is prime)

@@ -1,0 +1,73 @@
+Your task is to complete the following code. You should first write a rough problemsolving
+ process using SOLF language and then output the final code.
+Here are some demonstration examples:
+
+/**
+* Write a function to remove characters from the first string which are present in the second string.
+*/
+
+// Let's think step by step
+
+// === 1. Semantic Data Model (SDM) ===
+type Text = string;
+type CharacterSet = set of char;
+
+// === 2. Process Specification (PS) ===
+
+// Main process: Remove characters from `str` that appear in `secondString`
+process RemoveDirtyChars(in str: Text, in secondString: Text) : Text
+pre
+    str ≠ "" and secondString ≠ ""  // Inputs must not be empty
+post
+    result = RemoveCharacters(str, ConvertToSet(secondString))
+
+// Helper process: Removes characters from `str` using a character set
+process RemoveCharacters(in str: Text, in toRemove: CharacterSet) : Text
+pre
+    str ≠ ""
+post
+    result = [c | c in str and c ∉ toRemove]
+
+// Helper process: Converts `secondString` into a set of characters
+process ConvertToSet(in secondString: Text) : CharacterSet
+pre
+    secondString ≠ ""
+post
+    result = {c | c in secondString}
+
+// === 3. Data Flow Diagram (DFD) ===
+process StringFilteringSystem
+    input: Text, Text
+    output: Text
+subprocesses:
+    ReadInput, RemoveDirtyChars, RemoveCharacters, ConvertToSet, OutputResult
+
+DFD:
+    ReadInput -> ConvertToSet -> RemoveCharacters -> RemoveDirtyChars -> OutputResult
+
+
+// Write your code here
+#include <bits/stdc++.h>
+using namespace std;
+
+/**
+ * Function to remove characters from the first string which are present in the second string.
+ */
+string removeDirtyChars(string str, string secondString) {
+    unordered_set<char> toRemove(secondString.begin(), secondString.end());
+    string result;
+
+    for (char c : str) {
+        if (toRemove.find(c) == toRemove.end()) {
+            result += c;
+        }
+    }
+    return result;
+}
+
+int main() {
+    cout << removeDirtyChars("probasscurve", "pros") << endl;  // Output: "bacuve"
+    cout << removeDirtyChars("digitalindia", "talent") << endl; // Output: "digiidi"
+    cout << removeDirtyChars("exoticmiles", "toxic") << endl;   // Output: "emles"
+    return 0;
+}

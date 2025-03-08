@@ -1,0 +1,6 @@
+
+
+"""      Write a function to find squares of individual elements in a list using lambda function.     """
+
+
+# Let's think step by step

@@ -1,0 +1,68 @@
+Your task is to complete the following code. You should first write a rough problemsolving
+ process using SOLF language and then output the final code.
+Here are some demonstration examples:
+
+/**
+* Write a c++ function to identify non-prime numbers.
+*/
+
+// Let's think step by step
+
+// === 1. Semantic Data Model (SDM) ===
+type Integer = int;
+type Boolean = {true, false};
+
+// === 2. Process Specification (PS) ===
+
+// Function to determine if a number is non-prime
+process IsNotPrime(in n: Integer) : Boolean
+pre
+    n > 0  // Only positive integers are considered
+post
+    result = (n <= 1) or (n > 2 and n mod 2 = 0) or ExistsDivisor(n)
+
+// Helper function: Checks if `n` has any divisors other than 1 and itself
+process ExistsDivisor(in n: Integer) : Boolean
+pre
+    n > 2  // Only applicable for numbers greater than 2
+post
+    result = exists i in {3..sqrt(n) | i mod 2 ≠ 0} => (n mod i = 0)
+
+// === 3. Data Flow Diagram (DFD) ===
+process NonPrimeIdentificationSystem
+    input: Integer
+    output: Boolean
+subprocesses:
+    ReadInput, IsNotPrime, OutputResult
+
+DFD:
+    ReadInput -> IsNotPrime -> OutputResult
+
+
+
+// Write your code here
+
+#include <bits/stdc++.h>
+using namespace std;
+
+/**
+ * Function to check if a number is non-prime.
+ * Returns true if `n` is non-prime, false otherwise.
+ */
+bool isNotPrime(int n) {
+    if (n <= 1) return true; // 0 and 1 are not prime numbers
+    if (n == 2) return false; // 2 is the only even prime number
+    if (n % 2 == 0) return true; // Even numbers greater than 2 are non-prime
+
+    for (int i = 3; i * i <= n; i += 2) { // Check odd divisors up to sqrt(n)
+        if (n % i == 0) return true;
+    }
+    return false;
+}
+
+int main() {
+    cout << isNotPrime(2) << endl;  // false
+    cout << isNotPrime(10) << endl; // true
+    cout << isNotPrime(35) << endl; // true
+    return 0;
+}

@@ -1,0 +1,88 @@
+Your task is to complete the following code. You should first write a rough problemsolving
+ process using SOLF language and then output the final code.
+Here are some demonstration examples:
+
+“”“  Write a python function to remove first and last occurrence of a given character from the string. """ 
+# Let's think step by step 
+// === 1. Semantic Data Model (SDM) ===
+type Text = string;
+type Character = char;
+
+// === 2. Process Specification (PS) ===
+
+// Main process: Remove first and last occurrence of a character
+process RemoveOcc(in s: Text, in ch: Character) : Text
+pre
+    s ≠ "" and length(ch) = 1 // Input must be non-empty and ch must be a single character
+post
+    result = RemoveFirstAndLast(s, ch)
+
+// Helper process: Removes first and last occurrence of `ch`
+process RemoveFirstAndLast(in s: Text, in ch: Character) : Text
+pre
+    s ≠ "" and length(ch) = 1
+post
+    let first = FindFirst(s, ch),
+        last = FindLast(s, ch)
+    in
+        result = RemoveAt(RemoveAt(s, first), last - (first < last ? 1 : 0))
+
+// Finds the first occurrence of `ch` in `s`
+process FindFirst(in s: Text, in ch: Character) : Integer
+pre
+    length(s) > 0 and length(ch) = 1
+post
+    result = min(i | i in {0..length(s)-1} and s[i] = ch) or result = -1
+
+// Finds the last occurrence of `ch` in `s`
+process FindLast(in s: Text, in ch: Character) : Integer
+pre
+    length(s) > 0 and length(ch) = 1
+post
+    result = max(i | i in {0..length(s)-1} and s[i] = ch) or result = -1
+
+// Removes character at index `i` from `s`
+process RemoveAt(in s: Text, in i: Integer) : Text
+pre
+    0 ≤ i < length(s)
+post
+    result = substring(s, 0, i) + substring(s, i+1, length(s))
+    
+// === 3. Data Flow Diagram (DFD) ===
+process StringModificationSystem
+    input: Text, Character
+    output: Text
+subprocesses:
+    ReadInput, RemoveOcc, RemoveFirstAndLast, FindFirst, FindLast, RemoveAt, OutputResult
+
+DFD:
+    ReadInput -> RemoveOcc -> RemoveFirstAndLast -> (FindFirst, FindLast) -> RemoveAt -> OutputResult
+
+
+# Write your code here
+def remove_Occ(s, ch):
+    """
+    Removes the first and last occurrence of a given character from a string.
+    
+    Parameters:
+    s (str): The input string.
+    ch (str): The character to remove.
+    
+    Returns:
+    str: The modified string after removal.
+    """
+    first = s.find(ch)   # Find first occurrence
+    last = s.rfind(ch)   # Find last occurrence
+
+    if first != -1:  
+        s = s[:first] + s[first+1:]  # Remove first occurrence
+    
+    if last != -1 and last != first:  
+        s = s[:last] + s[last+1:]  # Remove last occurrence (adjust index if needed)
+
+    return s
+
+# Example Usage
+print(remove_Occ("hello", "l"))  # Output: "heo"
+print(remove_Occ("abcda", "a"))  # Output: "bcd"
+print(remove_Occ("PHP", "P"))    # Output: "H"

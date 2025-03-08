@@ -1,0 +1,48 @@
+Your task is to complete the following code. You should first write a rough problemsolving
+ process using SOLF language and then output the final code.
+Here are some demonstration examples:
+
+“”“  Write a function to find the perimeter of a square. """ 
+# Let's think step by step 
+// === 1. Semantic Data Model (SDM) ===
+type Real = float;
+
+// === 2. Process Specification (PS) ===
+
+// Main process: Computes the perimeter of a square
+process SquarePerimeter(in a: Real) : Real
+pre
+    a > 0  // Side length must be positive
+post
+    result = 4 * a
+
+// === 3. Data Flow Diagram (DFD) ===
+process SquarePerimeterSystem
+    input: Real
+    output: Real
+subprocesses:
+    ReadInput, SquarePerimeter, OutputResult
+
+DFD:
+    ReadInput -> SquarePerimeter -> OutputResult
+
+
+# Write your code here
+def square_perimeter(a: float) -> float:
+    """
+    Calculates the perimeter of a square.
+    
+    Parameters:
+    a (float): Side length of the square.
+    
+    Returns:
+    float: The perimeter of the square.
+    """
+    if a <= 0:
+        raise ValueError("Side length must be greater than zero.")
+    
+    return 4 * a
+
+# Example Usage
+print(square_perimeter(5))  # Output: 20
+print(square_perimeter(10)) # Output: 40

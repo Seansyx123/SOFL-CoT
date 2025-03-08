@@ -1,0 +1,6 @@
+
+
+"""     Write a function to check if the given number is woodball or not.      """
+
+
+# Let's think step by step

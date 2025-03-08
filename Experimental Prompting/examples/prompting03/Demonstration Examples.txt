@@ -1,0 +1,73 @@
+Your task is to complete the following code. You should first write a rough problemsolving
+ process using SOLF language and then output the final code.
+Here are some demonstration examples:
+
+/**
+* Write a function to find the number of ways to fill it with 2 x 1 dominoes for the given 3 x n board.
+*/
+
+// Let's think step by step
+
+// === 1. Semantic Data Model (SDM) ===
+type Integer = int;
+type WaysTable = array[0..N] of Integer;
+
+// === 2. Process Specification (PS) ===
+
+// Main function to compute the number of ways to tile a 3 × n board
+process CountWays(in n: Integer) : Integer
+pre
+    n >= 0  // Board size must be non-negative
+post
+    (n mod 2 ≠ 0 => result = 0) and  // Odd boards cannot be tiled
+    (n mod 2 = 0 => result = ComputeWays(n))
+
+// Helper function: Computes ways using recurrence relation
+process ComputeWays(in n: Integer) : Integer
+pre
+    n mod 2 = 0  // Applies only for even values of n
+post
+    ways[0] = 1 and
+    ways[2] = 3 and
+    forall i in {4..n | i mod 2 = 0} =>
+        ways[i] = 4 * ways[i - 2] - ways[i - 4] and
+    result = ways[n]
+
+// === 3. Data Flow Diagram (DFD) ===
+process DominoTilingSystem
+    input: Integer
+    output: Integer
+subprocesses:
+    ReadInput, CountWays, ComputeWays, OutputResult
+
+DFD:
+    ReadInput -> CountWays -> ComputeWays -> OutputResult
+
+
+// Write your code here
+#include <bits/stdc++.h>
+using namespace std;
+
+/**
+ * Function to count the number of ways to fill a 3 × n board using 2 × 1 dominoes.
+ */
+int countWays(int n) {
+    if (n % 2 != 0) return 0; // Odd-length boards cannot be fully tiled
+
+    vector<int> dp(n + 1, 0);
+    dp[0] = 1;  // Base case: an empty board has 1 way to be filled
+    dp[2] = 3;  // Precomputed result for a 3 × 2 board
+
+    for (int i = 4; i <= n; i += 2) {
+        dp[i] = 4 * dp[i - 2] - dp[i - 4];
+    }
+
+    return dp[n];
+}
+
+int main() {
+    cout << countWays(2) << endl;  // Output: 3
+    cout << countWays(8) << endl;  // Output: 153
+    cout << countWays(12) << endl; // Output: 2131
+    return 0;
+}

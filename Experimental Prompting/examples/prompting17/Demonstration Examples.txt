@@ -1,0 +1,72 @@
+Your task is to complete the following code. You should first write a rough problemsolving
+ process using SOLF language and then output the final code.
+Here are some demonstration examples:
+
+“”“  Write a function to count the most common words in a dictionary. """ 
+# Let's think step by step 
+// === 1. Semantic Data Model (SDM) ===
+type Word = string;
+type WordList = sequence of Word;
+type FrequencyList = sequence of (Word, Integer);
+
+// === 2. Process Specification (PS) ===
+
+// Main process: Counts occurrences of words and returns the top 4 most frequent
+process CountCommon(in words: WordList) : FrequencyList
+pre
+    length(words) > 0  // Input must not be empty
+post
+    result = ComputeMostCommon(words, 4)
+
+// Helper process: Computes the top N most common words
+process ComputeMostCommon(in words: WordList, in top_n: Integer) : FrequencyList
+pre
+    length(words) > 0 and top_n > 0
+post
+    let word_counts = CountOccurrences(words)
+    in
+        result = SelectTopN(word_counts, top_n)
+
+// Process to count occurrences of words
+process CountOccurrences(in words: WordList) : map of Word to Integer
+pre
+    length(words) > 0
+post
+    result = {w: count(w, words) | w in words}
+
+// Process to extract the top N most frequent words
+process SelectTopN(in word_counts: map of Word to Integer, in top_n: Integer) : FrequencyList
+pre
+    length(word_counts) > 0 and top_n > 0
+post
+    result = sorted(word_counts, key=value, descending=True)[:top_n]
+
+// === 3. Data Flow Diagram (DFD) ===
+process WordFrequencySystem
+    input: WordList
+    output: FrequencyList
+subprocesses:
+    ReadInput, CountCommon, ComputeMostCommon, CountOccurrences, SelectTopN, OutputResult
+
+DFD:
+    ReadInput -> CountCommon -> ComputeMostCommon -> (CountOccurrences, SelectTopN) -> OutputResult
+
+
+# Write your code here
+from collections import Counter
+
+def count_common(words, top_n=4):
+    """
+    Finds the top N most common words.
+
+    Parameters:
+    words (list): List of words.
+    top_n (int): Number of most common words to return.
+
+    Returns:
+    list: A list of tuples (word, count).
+    """
+    return Counter(words).most_common(top_n)
+
+# Example Usage
+print(count_common(["apple", "banana", "apple", "orange", "banana", "grape", "grape"], top_n=3))

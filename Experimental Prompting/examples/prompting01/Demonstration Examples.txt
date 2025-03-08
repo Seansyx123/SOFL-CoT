@@ -1,0 +1,84 @@
+Your task is to complete the following code. You should first write a rough problemsolving
+ process using SOLF language and then output the final code.
+Here are some demonstration examples:
+
+/**
+* Write a function to find the minimum cost path to reach (m, n) from (0, 0) for the given cost matrix cost[][] and a position (m, n) in cost[][].
+*/
+
+// Let's think step by step
+
+// === 1. Semantic Data Model (SDM) ===
+type CostMatrix = array[0..M, 0..N] of Integer;
+type DPMatrix = array[0..M, 0..N] of Integer;
+
+// === 2. Process Specification (PS) ===
+
+// Main process to compute the minimum cost path
+process MinCost(in cost: CostMatrix, in m: Integer, in n: Integer) : Integer
+pre
+    m >= 0 and n >= 0 and cost[0,0] >= 0
+post
+    result = dp[m, n] and
+    dp = ComputeDP(cost, m, n)
+
+// Subprocess: Compute the DP table for minimum cost calculation
+process ComputeDP(in cost: CostMatrix, in m: Integer, in n: Integer) : DPMatrix
+pre
+    m >= 0 and n >= 0
+post
+    dp[0,0] = cost[0,0] and
+    forall i in 1..n => dp[0,i] = dp[0,i-1] + cost[0,i] and
+    forall j in 1..m => dp[j,0] = dp[j-1,0] + cost[j,0] and
+    forall i in 1..m, j in 1..n =>
+        dp[i,j] = cost[i,j] + min(dp[i-1,j], dp[i,j-1], dp[i-1,j-1])
+
+// === 3. Data Flow Diagram (DFD) ===
+process MinCostPathSystem
+    input: CostMatrix, Integer, Integer
+    output: Integer
+subprocesses:
+    ReadCostMatrix, ComputeDP, MinCost, OutputResult
+
+DFD:
+    ReadCostMatrix -> ComputeDP -> MinCost -> OutputResult
+
+
+
+
+
+// Write your code here
+
+
+#include <bits/stdc++.h>
+using namespace std;
+
+// Function to compute the minimum cost path
+int minCost(vector<vector<int>> cost, int m, int n) {
+    vector<vector<int>> dp(m + 1, vector<int>(n + 1, 0));
+
+    dp[0][0] = cost[0][0];
+
+    // Compute first row
+    for (int i = 1; i <= n; i++)
+        dp[0][i] = dp[0][i - 1] + cost[0][i];
+
+    // Compute first column
+    for (int i = 1; i <= m; i++)
+        dp[i][0] = dp[i - 1][0] + cost[i][0];
+
+    // Fill dp table
+    for (int i = 1; i <= m; i++) {
+        for (int j = 1; j <= n; j++) {
+            dp[i][j] = cost[i][j] + min({dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]});
+        }
+    }
+
+    return dp[m][n];
+}
+
+int main() {
+    vector<vector<int>> cost = {{1, 2, 3}, {4, 8, 2}, {1, 5, 3}};
+    cout << minCost(cost, 2, 2) << endl; // 8
+    return 0;
+}

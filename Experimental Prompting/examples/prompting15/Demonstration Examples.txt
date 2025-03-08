@@ -1,0 +1,68 @@
+Your task is to complete the following code. You should first write a rough problemsolving
+ process using SOLF language and then output the final code.
+Here are some demonstration examples:
+
+“”“ Write a python function to find the minimum number of rotations required to get the same string.  """ 
+# Let's think step by step 
+// === 1. Semantic Data Model (SDM) ===
+type Text = string;
+type Integer = int;
+
+// === 2. Process Specification (PS) ===
+
+// Main process: Find the minimum number of rotations required to restore a string
+process FindRotations(in str: Text) : Integer
+pre
+    length(str) > 0  // The input string must not be empty
+post
+    result = ComputeRotations(str)
+
+// Helper process: Computes the minimum rotations required
+process ComputeRotations(in str: Text) : Integer
+pre
+    length(str) > 0
+post
+    let doubled_s = str + str
+    in
+        result = FindSubstringRotation(doubled_s, str, 1)
+
+// Process to find the smallest rotation index where the substring matches the original string
+process FindSubstringRotation(in doubled_s: Text, in original: Text, in start_pos: Integer) : Integer
+pre
+    length(doubled_s) = 2 * length(original) and start_pos > 0
+post
+    result = min(i | i in {start_pos..length(original)} and
+                     substring(doubled_s, i, i+length(original)) = original)
+             if exists i in {start_pos..length(original)}
+             else result = length(original)
+
+// === 3. Data Flow Diagram (DFD) ===
+process StringRotationSystem
+    input: Text
+    output: Integer
+subprocesses:
+    ReadInput, FindRotations, ComputeRotations, FindSubstringRotation, OutputResult
+
+DFD:
+    ReadInput -> FindRotations -> ComputeRotations -> FindSubstringRotation -> OutputResult
+
+
+# Write your code here
+def find_rotations(s):
+    """
+    Finds the minimum number of rotations required to restore the original string.
+    
+    Parameters:
+    s (str): The input string.
+    
+    Returns:
+    int: Minimum number of rotations needed.
+    """
+    doubled_s = s + s  # Concatenate the string to itself
+    index = (doubled_s[1:]).find(s)  # Find the first occurrence of s in doubled_s (excluding index 0)
+    return index + 1 if index != -1 else len(s)
+
+# Example Usage
+print(find_rotations("aaaa"))  # Output: 1
+print(find_rotations("ab"))    # Output: 2
+print(find_rotations("abc"))   # Output: 3

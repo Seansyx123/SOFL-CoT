@@ -1,0 +1,5 @@
+/**
+* Write a function to find the largest integers from a given list of numbers using heap queue algorithm.
+*/
+
+// Let's think step by step

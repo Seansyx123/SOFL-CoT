@@ -1,0 +1,74 @@
+Your task is to complete the following code. You should first write a rough problemsolving
+ process using SOLF language and then output the final code.
+Here are some demonstration examples:
+
+/**
+* Write a function to find sequences of lowercase letters joined with an underscore.
+*/
+
+// Let's think step by step
+
+// === 1. Semantic Data Model (SDM) ===
+type Text = string;
+type Result = {"Found a match!", "Not matched!"};
+
+// === 2. Process Specification (PS) ===
+
+// Main process: Check if the input follows the pattern of lowercase letters joined by an underscore
+process TextLowercaseUnderscore(in text: Text) : Result
+pre
+    text ≠ ""  // Input must not be empty
+post
+    result = CheckPattern(text)
+
+// Helper process: Validates if the text follows the correct pattern
+process CheckPattern(in text: Text) : Result
+pre
+    text ≠ ""
+post
+    if MatchesPattern(text, "^[a-z]+_[a-z]+$") then
+        result = "Found a match!"
+    else
+        result = "Not matched!"
+
+// Helper process: Uses regex to check if text matches the required pattern
+process MatchesPattern(in text: Text, in pattern: Text) : Boolean
+pre
+    text ≠ "" and pattern ≠ ""
+post
+    result = regex_match(text, pattern)
+
+// === 3. Data Flow Diagram (DFD) ===
+process RegexMatchingSystem
+    input: Text
+    output: Result
+subprocesses:
+    ReadInput, TextLowercaseUnderscore, CheckPattern, MatchesPattern, OutputResult
+
+DFD:
+    ReadInput -> TextLowercaseUnderscore -> CheckPattern -> MatchesPattern -> OutputResult
+
+
+// Write your code here
+#include <bits/stdc++.h>
+using namespace std;
+
+/**
+ * Function to find sequences of lowercase letters joined with an underscore.
+ */
+string textLowercaseUnderscore(string text) {
+    regex pattern("^[a-z]+_[a-z]+$"); // Regex pattern: lowercase + underscore + lowercase
+
+    if (regex_match(text, pattern)) {
+        return "Found a match!";
+    } else {
+        return "Not matched!";
+    }
+}
+
+int main() {
+    cout << textLowercaseUnderscore("aab_cbbbc") << endl; // Output: Found a match!
+    cout << textLowercaseUnderscore("aab_Abbbc") << endl; // Output: Not matched!
+    cout << textLowercaseUnderscore("Aaab_abbbc") << endl; // Output: Not matched!
+    return 0;
+}

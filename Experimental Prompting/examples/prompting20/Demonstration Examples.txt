@@ -1,0 +1,61 @@
+Your task is to complete the following code. You should first write a rough problemsolving
+ process using SOLF language and then output the final code.
+Here are some demonstration examples:
+
+“”“  Write a function to find whether a given array of integers contains any duplicate element. """ 
+# Let's think step by step 
+// === 1. Semantic Data Model (SDM) ===
+type Element = any;
+type ElementList = sequence of Element;
+type Boolean = {true, false};
+
+// === 2. Process Specification (PS) ===
+
+// Main process: Checks if the list contains duplicate elements
+process TestDuplicate(in arraynums: ElementList) : Boolean
+pre
+    length(arraynums) > 0  // List must not be empty
+post
+    result = CheckDuplicates(arraynums)
+
+// Helper process: Determines if duplicates exist
+process CheckDuplicates(in arraynums: ElementList) : Boolean
+pre
+    length(arraynums) > 0
+post
+    result = (length(arraynums) ≠ length(ConvertToSet(arraynums)))
+
+// Converts a list into a set to remove duplicates
+process ConvertToSet(in arraynums: ElementList) : set of Element
+pre
+    length(arraynums) > 0
+post
+    result = {x | x in arraynums}
+
+// === 3. Data Flow Diagram (DFD) ===
+process DuplicateCheckSystem
+    input: ElementList
+    output: Boolean
+subprocesses:
+    ReadInput, TestDuplicate, CheckDuplicates, ConvertToSet, OutputResult
+
+DFD:
+    ReadInput -> TestDuplicate -> CheckDuplicates -> ConvertToSet -> OutputResult
+
+
+# Write your code here
+def test_duplicate(arraynums: list) -> bool:
+    """
+    Checks if a list contains duplicate elements.
+
+    Parameters:
+    arraynums (list): The input list.
+
+    Returns:
+    bool: True if duplicates exist, False otherwise.
+    """
+    return len(arraynums) != len(set(arraynums))
+
+# Example Usage
+print(test_duplicate([1, 2, 3, 4, 5]))  # Output: False
+print(test_duplicate([1, 2, 3, 3, 4]))  # Output: True

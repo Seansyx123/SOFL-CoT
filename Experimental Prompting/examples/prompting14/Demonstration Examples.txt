@@ -1,0 +1,54 @@
+Your task is to complete the following code. You should first write a rough problemsolving
+ process using SOLF language and then output the final code.
+Here are some demonstration examples:
+
+“”“  Write a function to find all words which are at least 4 characters long in a string by using regex. """ 
+# Let's think step by step 
+// === 1. Semantic Data Model (SDM) ===
+type Text = string;
+type WordList = sequence of string;
+
+// === 2. Process Specification (PS) ===
+
+// Main process: Find words with at least 4 characters
+process FindCharLong(in text: Text) : WordList
+pre
+    text ≠ ""  // Input must not be empty
+post
+    result = ExtractWords(text)
+
+// Helper process: Extract words with at least 4 characters
+process ExtractWords(in text: Text) : WordList
+pre
+    text ≠ ""
+post
+    result = [word | word in Tokenize(text) and length(word) ≥ 4]
+
+// Helper process: Tokenize the text into words
+process Tokenize(in text: Text) : WordList
+pre
+    text ≠ ""
+post
+    result = [w | w in SplitByWhitespace(text)]
+
+// === 3. Data Flow Diagram (DFD) ===
+process WordFilterSystem
+    input: Text
+    output: WordList
+subprocesses:
+    ReadInput, FindCharLong, ExtractWords, Tokenize, OutputResult
+
+DFD:
+    ReadInput -> Tokenize -> ExtractWords -> FindCharLong -> OutputResult
+
+
+# Write your code here
+import re
+
+def find_char_long(text):
+    return re.findall(r"\b\w{4,}\b", text)
+
+# Example Outputs
+print(find_char_long("Please move back to stream"))  # Output: ['Please', 'move', 'back', 'stream']
+print(find_char_long("Jing Eco and Tech"))           # Output: ['Jing', 'Tech']
+print(find_char_long("Jhingai wulu road Zone 3"))    # Output: ['Jhingai', 'wulu', 'road', 'Zone']

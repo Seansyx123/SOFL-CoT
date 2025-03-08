@@ -1,0 +1,77 @@
+Your task is to complete the following code. You should first write a rough problemsolving
+ process using SOLF language and then output the final code.
+Here are some demonstration examples:
+
+/**
+* Write a c++ function to find the minimum number of rotations required to get the same string.
+*/
+
+// Let's think step by step
+
+// === 1. Semantic Data Model (SDM) ===
+type Text = string;
+type Integer = int;
+
+// === 2. Process Specification (PS) ===
+
+// Main process: Find the minimum number of rotations
+process FindRotations(in str: Text) : Integer
+pre
+    str ≠ ""  // Input must not be empty
+post
+    result = ComputeRotations(str)
+
+// Helper process: Computes the rotation count
+process ComputeRotations(in str: Text) : Integer
+pre
+    str ≠ ""
+post
+    exists k in {1..length(str)} =>
+        RotateString(str, k) = str and
+        result = k
+
+// Helper process: Rotates a string by `k` characters
+process RotateString(in str: Text, in k: Integer) : Text
+pre
+    k > 0 and k ≤ length(str)
+post
+    result = substring(str, k, length(str)) + substring(str, 0, k)
+
+// === 3. Data Flow Diagram (DFD) ===
+process RotationAnalysisSystem
+    input: Text
+    output: Integer
+subprocesses:
+    ReadInput, FindRotations, ComputeRotations, RotateString, OutputResult
+
+DFD:
+    ReadInput -> ComputeRotations -> RotateString -> FindRotations -> OutputResult
+
+
+// Write your code here
+#include <bits/stdc++.h>
+using namespace std;
+
+/**
+ * Function to find the minimum number of rotations required to get the same string.
+ */
+int findRotations(string str) {
+    int n = str.length();
+    string temp = str + str; // Concatenate string to itself
+
+    for (int i = 1; i < n; i++) {
+        string rotated = temp.substr(i, n);
+        if (rotated == str) {
+            return i; // Return the rotation count
+        }
+    }
+    
+    return n; // If no match is found before n, return n
+}
+
+int main() {
+    cout << findRotations("aaaa") << endl; // 1
+    cout << findRotations("ab") << endl;   // 2
+    cout << findRotations("abc") << endl;  // 3
+    return 0;
+}

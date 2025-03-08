@@ -1,0 +1,5 @@
+/**
+* Write a function to get the n smallest items from a dataset.
+*/
+
+// Let's think step by step

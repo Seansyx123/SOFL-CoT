@@ -1,0 +1,69 @@
+Your task is to complete the following code. You should first write a rough problemsolving
+ process using SOLF language and then output the final code.
+Here are some demonstration examples:
+
+/**
+* Write a function to check if the given number is woodball or not.
+*/
+
+// Let's think step by step
+
+// === 1. Semantic Data Model (SDM) ===
+type Integer = int;
+type Boolean = {true, false};
+
+// === 2. Process Specification (PS) ===
+
+// Main process: Checks if `x` is a Woodall number
+process IsWoodall(in x: Integer) : Boolean
+pre
+    x > 0  // Woodall numbers are positive
+post
+    result = ExistsN(x)
+
+// Helper process: Finds if there exists an `n` such that `n * 2^n - 1 = x`
+process ExistsN(in x: Integer) : Boolean
+pre
+    x > 0
+post
+    result = exists n in {1..log2(x)} =>
+        (n * 2^n - 1 = x)
+
+// === 3. Data Flow Diagram (DFD) ===
+process WoodallCheckSystem
+    input: Integer
+    output: Boolean
+subprocesses:
+    ReadInput, IsWoodall, ExistsN, OutputResult
+
+DFD:
+    ReadInput -> IsWoodall -> ExistsN -> OutputResult
+
+
+// Write your code here
+#include <bits/stdc++.h>
+using namespace std;
+
+/**
+ * Function to check if a given number is a Woodall number.
+ */
+bool isWoodall(int x) {
+    if (x < 1) return false; // Woodall numbers are always positive
+
+    int n = 1;
+    while (true) {
+        long long woodall = n * (1LL << n) - 1; // Compute W_n = n * 2^n - 1
+        if (woodall == x) return true;
+        if (woodall > x) break; // Stop if we exceed x
+        n++;
+    }
+    return false;
+}
+
+int main() {
+    cout << boolalpha; // Print "true" or "false" instead of 1 or 0
+    cout << isWoodall(383) << endl;  // Output: true
+    cout << isWoodall(254) << endl;  // Output: false
+    cout << isWoodall(200) << endl;  // Output: false
+    return 0;
+}

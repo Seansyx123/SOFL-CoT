@@ -1,0 +1,6 @@
+
+
+"""      Write a function to find the similar elements from the given two tuple lists.     """
+
+
+# Let's think step by step

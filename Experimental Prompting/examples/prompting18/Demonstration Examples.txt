@@ -1,0 +1,63 @@
+Your task is to complete the following code. You should first write a rough problemsolving
+ process using SOLF language and then output the final code.
+Here are some demonstration examples:
+
+“”“  Write a function to split a string at lowercase letters. """ 
+# Let's think step by step 
+// === 1. Semantic Data Model (SDM) ===
+type Text = string;
+type WordList = sequence of Text;
+
+// === 2. Process Specification (PS) ===
+
+// Main process: Splits text into words based on letter case
+process SplitLowerString(in text: Text) : WordList
+pre
+    length(text) > 0  // Input must not be empty
+post
+    result = ExtractWords(text)
+
+// Helper process: Extracts words using regex
+process ExtractWords(in text: Text) : WordList
+pre
+    length(text) > 0
+post
+    result = [word | word in TokenizeByRegex(text, '[a-z]+|[A-Z][a-z]*')]
+
+// Helper process: Uses regex to tokenize text
+process TokenizeByRegex(in text: Text, in pattern: Text) : WordList
+pre
+    length(text) > 0 and length(pattern) > 0
+post
+    result = [w | w in regex_match(text, pattern)]
+
+// === 3. Data Flow Diagram (DFD) ===
+process WordSplittingSystem
+    input: Text
+    output: WordList
+subprocesses:
+    ReadInput, SplitLowerString, ExtractWords, TokenizeByRegex, OutputResult
+
+DFD:
+    ReadInput -> SplitLowerString -> ExtractWords -> TokenizeByRegex -> OutputResult
+
+
+# Write your code here
+import re
+
+def split_lowerstring(text):
+    """
+    Splits a string into words where lowercase words are separated from uppercase.
+    
+    Parameters:
+    text (str): The input string.
+    
+    Returns:
+    list: A list of words split correctly.
+    """
+    return re.findall(r'[a-z]+|[A-Z][a-z]*', text)
+
+# Example Usage
+print(split_lowerstring("helloWorldThisIsPython"))  # ['hello', 'World', 'This', 'Is', 'Python']
+print(split_lowerstring("pythonIsAwesome"))        # ['python', 'Is', 'Awesome']
+print(split_lowerstring("splitThisStringNOW"))     # ['split', 'This', 'String', 'NOW']

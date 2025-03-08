@@ -1,0 +1,66 @@
+Your task is to complete the following code. You should first write a rough problemsolving
+ process using SOLF language and then output the final code.
+Here are some demonstration examples:
+
+“”“  Write a function to find the number of ways to fill it with 2 x 1 dominoes for the given 3 x n board. """ 
+# Let's think step by step 
+// === 1. Semantic Data Model (SDM) ===
+type Integer = int;
+
+// === 2. Process Specification (PS) ===
+
+// Main process: Computes the number of ways to tile a 3 × n board
+process CountWays(in n: Integer) : Integer
+pre
+    n >= 0  // Board size must be non-negative
+post
+    (n mod 2 ≠ 0 => result = 0) and  // Odd n cannot be fully tiled
+    (n mod 2 = 0 => result = ComputeWays(n))
+
+// Helper process: Computes the tiling count using DP recurrence relations
+process ComputeWays(in n: Integer) : Integer
+pre
+    n mod 2 = 0  // Applies only for even values of n
+post
+    let A_2 = 1, A_1 = 0, B_2 = 0, B_1 = 1
+    in
+        forall i in {2..n} =>
+            let A_n = A_2 + 2 * B_1,
+                B_n = A_1 + B_2
+            in
+                A_2, A_1 := A_1, A_n,
+                B_2, B_1 := B_1, B_n,
+                result = A_n
+
+// === 3. Data Flow Diagram (DFD) ===
+process TilingComputationSystem
+    input: Integer
+    output: Integer
+subprocesses:
+    ReadInput, CountWays, ComputeWays, OutputResult
+
+DFD:
+    ReadInput -> CountWays -> ComputeWays -> OutputResult
+
+
+# Write your code here
+def count_ways(n):
+    if n % 2 != 0:
+        return 0  # A 3×n board with odd n cannot be fully tiled
+
+    A_2, A_1 = 1, 0  # A[n-2], A[n-1]
+    B_2, B_1 = 0, 1  # B[n-2], B[n-1]
+
+    for i in range(2, n + 1):
+        A_n = A_2 + 2 * B_1
+        B_n = A_1 + B_2
+
+        A_2, A_1 = A_1, A_n
+        B_2, B_1 = B_1, B_n
+
+    return A_n
+
+# Example Usage
+print(count_ways(2))  # Output: 3
+print(count_ways(8))  # Output: 153
+print(count_ways(12)) # Output: 2131
